@@ -109,7 +109,7 @@ func init() {
 	flag.Int64Var(&period, "t", -1, "Period of time (in seconds)")
 	flag.IntVar(&writeTimeout, "tw", 5000, "Write timeout (in milliseconds)")
 	flag.IntVar(&readTimeout, "tr", 5000, "Read timeout (in milliseconds)")
-	flag.StringVar(&authHeader, "auth", "", "Authorization header (client_id)")
+	flag.StringVar(&authHeader, "auth", "", "Authorization header (Authorization)")
 	flag.StringVar(&authHeader2, "auth2", "", "Authorization header2 (client_secret)")
 	flag.StringVar(&contentType, "ct", "", "Content type")
 	flag.StringVar(&apiUserName, "user", "", "API User Name")
@@ -196,7 +196,7 @@ func NewConfiguration() *Configuration {
 
 	configuration := &Configuration{
 		urls:            make([]string, 0),
-		method:          "POST",
+		method:          "GET",
 		postData:        nil,
 		keepAlive:       keepAlive,
 		requests:        int64((1 << 63) - 1),
@@ -320,7 +320,7 @@ func client(configuration *Configuration, result *Result, done *sync.WaitGroup) 
 			}
 
 			if len(configuration.authHeader) > 0 {
-				req.Header.Set("client_id", configuration.authHeader)
+				req.Header.Set("Authorization", configuration.authHeader)
 			}
 			if len(configuration.authHeader2) > 0 {
 				req.Header.Set("client_secret", configuration.authHeader2)
@@ -336,8 +336,8 @@ func client(configuration *Configuration, result *Result, done *sync.WaitGroup) 
 			req.SetBody(data)
 
 			resp := fasthttp.AcquireResponse()
-			configuration.myClient.ReadTimeout = 3*time.Minute
-			configuration.myClient.WriteTimeout = 3*time.Minute
+			// configuration.myClient.ReadTimeout = 3*time.Minute
+			// configuration.myClient.WriteTimeout = 3*time.Minute
 			err = configuration.myClient.Do(req, resp)
 			// if err !=nil{
 			// 	fmt.Println("error sending request :",err)
